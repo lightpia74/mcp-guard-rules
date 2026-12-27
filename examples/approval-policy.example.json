@@ -1,0 +1,167 @@
+{
+  "$schema": "https://ellootools.com/tools/mcp-guard/approval-policy.schema.json",
+  "version": "1.0",
+  "generator": "MCPGuard Lite 1.0.0 (cli)",
+  "generatedAt": "2026-12-27T03:22:18.740Z",
+  "defaultAction": "deny",
+  "tiers": {
+    "safe": {
+      "action": "allow",
+      "requireApproval": false,
+      "description": "Read-only lookups. Auto-approve without asking the user."
+    },
+    "review": {
+      "action": "require_approval",
+      "requireApproval": true,
+      "approval": {
+        "approver": "workspace_owner",
+        "timeoutSeconds": 300,
+        "showArguments": true
+      },
+      "description": "Write or update operations. Require a human approval before execution."
+    },
+    "high": {
+      "action": "require_approval",
+      "requireApproval": true,
+      "approval": {
+        "approver": "workspace_owner",
+        "timeoutSeconds": 120,
+        "showArguments": true,
+        "requireReason": true,
+        "dryRunWhenSupported": true
+      },
+      "constraints": [
+        "no_background_execution",
+        "log_to_hash_chain"
+      ],
+      "description": "Outbound, financial, destructive or code-execution actions. Require explicit human approval with a reason and prefer a dry run."
+    }
+  },
+  "tools": [
+    {
+      "server": "tools/list",
+      "tool": "list_orders",
+      "tier": "safe",
+      "action": "allow",
+      "requireApproval": false,
+      "reason": "read_verb_hint",
+      "signals": [
+        "name-verb:list",
+        "annotation:readOnlyHint"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "get_order",
+      "tier": "safe",
+      "action": "allow",
+      "requireApproval": false,
+      "reason": "read_verb_hint",
+      "signals": [
+        "name-verb:get",
+        "annotation:readOnlyHint"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "search_products",
+      "tier": "safe",
+      "action": "allow",
+      "requireApproval": false,
+      "reason": "read_verb_hint",
+      "signals": [
+        "name-verb:search",
+        "annotation:readOnlyHint"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "update_order_status",
+      "tier": "review",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "write_verb",
+      "signals": [
+        "name-verb:update",
+        "desc:write Update"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "create_discount",
+      "tier": "review",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "write_verb",
+      "signals": [
+        "name-verb:create",
+        "desc:write Create"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "issue_refund",
+      "tier": "high",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "high_verb",
+      "signals": [
+        "name-verb:issue",
+        "desc:high refund"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "charge_payment",
+      "tier": "high",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "high_verb",
+      "signals": [
+        "name-verb:charge",
+        "desc:high payment"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "send_email",
+      "tier": "high",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "high_verb",
+      "signals": [
+        "name-verb:send",
+        "desc:high Send an email"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "delete_customer",
+      "tier": "high",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "high_verb",
+      "signals": [
+        "name-verb:delete",
+        "desc:high Permanently delete"
+      ]
+    },
+    {
+      "server": "tools/list",
+      "tool": "export_customers",
+      "tier": "high",
+      "action": "require_approval",
+      "requireApproval": true,
+      "reason": "high_desc",
+      "signals": [
+        "desc:high external webhook"
+      ]
+    }
+  ],
+  "summary": {
+    "safe": 3,
+    "review": 2,
+    "high": 5,
+    "total": 10
+  }
+}
