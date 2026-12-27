@@ -1,0 +1,246 @@
+{
+  "$schema": "./mcp-guard-rules.schema.json",
+  "version": "1.0.0",
+  "name": "MCPGuard rule catalog",
+  "description": "22 deterministic, browser-independent checks for MCP server configuration files (claude_desktop_config.json, .mcp.json, cursor/mcp.json) and tools/list output. Text-only heuristics; no network access.",
+  "scoring": {
+    "formula": "score = round(100 * 120 / (120 + sum(weights of reported findings)))",
+    "weights": {
+      "critical": 25,
+      "high": 15,
+      "medium": 8,
+      "low": 3
+    },
+    "grades": {
+      "A": "90-100",
+      "B": "80-89",
+      "C": "65-79",
+      "D": "50-64",
+      "F": "0-49"
+    },
+    "note": "Findings are aggregated per (rule id, target) pair; weight is counted once per aggregated finding."
+  },
+  "count": 22,
+  "rules": [
+    {
+      "id": "SEC-001",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded OpenAI API key",
+      "why": "A live-looking OpenAI key is stored in plaintext in this config. Anyone with the file, a backup or a screen share can reuse it.",
+      "fix": "Revoke and rotate the key in the OpenAI dashboard, then reference it as ${OPENAI_API_KEY} and load it from your OS keychain or secret manager."
+    },
+    {
+      "id": "SEC-002",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded Anthropic API key",
+      "why": "An Anthropic API key is embedded in plaintext. Model credits can be drained from any machine that receives a copy of this config.",
+      "fix": "Rotate the key in the Anthropic Console, replace it with ${ANTHROPIC_API_KEY} and inject the value from your environment at launch."
+    },
+    {
+      "id": "SEC-003",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded GitHub token",
+      "why": "A GitHub personal access token is in plaintext. Depending on its scopes it can read private code, push commits or delete repositories.",
+      "fix": "Revoke the token in GitHub Settings → Developer settings, create a least-privilege replacement and reference it as ${GITHUB_TOKEN}."
+    },
+    {
+      "id": "SEC-004",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded AWS access key ID",
+      "why": "An AWS access key ID is exposed. Paired with a matching secret key it grants programmatic access to your cloud account.",
+      "fix": "Deactivate the key in AWS IAM, switch to short-lived STS credentials or an IAM role, and keep only ${AWS_ACCESS_KEY_ID} in the config."
+    },
+    {
+      "id": "SEC-005",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded Slack token",
+      "why": "A Slack token is embedded in the config or command line. It can read messages, post as the bot or enumerate workspace members.",
+      "fix": "Regenerate the token in the Slack API console, scope it to the minimum and pass it as ${SLACK_BOT_TOKEN} from the environment — never on the command line."
+    },
+    {
+      "id": "SEC-006",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hardcoded Polar access token",
+      "why": "A Polar organization access token is in plaintext. It can create products, issue refunds and read customer data in your Polar account.",
+      "fix": "Rotate the token in Polar → Settings → Access tokens and reference it as ${POLAR_ACCESS_TOKEN} from the environment."
+    },
+    {
+      "id": "SEC-007",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Literal Bearer / JWT token in header or URL",
+      "why": "An authentication token is written out in full instead of being read from the environment. It is visible in logs, screenshots and version history.",
+      "fix": "Replace the literal with ${API_BEARER_TOKEN} (or a ${...} reference to your own variable) and inject it only at runtime."
+    },
+    {
+      "id": "SEC-008",
+      "category": "secrets",
+      "categoryLabel": "Secrets",
+      "severity": "high",
+      "weight": 15,
+      "title": "Plaintext secret value in environment variable",
+      "why": "An environment variable named like a credential holds a literal value instead of a ${...} reference. The secret is stored in the config file itself.",
+      "fix": "Move the value into your OS keychain or secret manager and leave only the ${VARIABLE_NAME} placeholder in the config."
+    },
+    {
+      "id": "SUP-001",
+      "category": "supply",
+      "categoryLabel": "Supply chain",
+      "severity": "high",
+      "weight": 15,
+      "title": "Unpinned npx/uvx package",
+      "why": "The server runs a package without a pinned version (or with @latest), so every launch downloads whatever the registry serves — including a hijacked or typo-squatted release.",
+      "fix": "Pin an exact version (for example @scope/server@1.2.3) and update it deliberately after review."
+    },
+    {
+      "id": "SUP-002",
+      "category": "supply",
+      "categoryLabel": "Supply chain",
+      "severity": "medium",
+      "weight": 8,
+      "title": "Unpinned Docker image tag",
+      "why": "The container image uses :latest (or no tag), so the exact code that runs today can silently change tomorrow.",
+      "fix": "Pin the image to a version tag or an @sha256 digest."
+    },
+    {
+      "id": "EXEC-001",
+      "category": "exec",
+      "categoryLabel": "Command execution",
+      "severity": "high",
+      "weight": 15,
+      "title": "Server launched through a shell interpreter",
+      "why": "The command is a shell (bash, sh, cmd, powershell), so every string in args is executed as an operating-system command with your user privileges.",
+      "fix": "Launch the server binary directly (for example node /path/server.js or an absolute npx path) without a shell and pass arguments as an array."
+    },
+    {
+      "id": "EXEC-002",
+      "category": "exec",
+      "categoryLabel": "Command execution",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Remote script piped to shell or inline eval",
+      "why": "A command downloads code and pipes it straight into a shell (or evaluates it inline). The remote owner can change what runs on your machine at any time.",
+      "fix": "Remove the installer pipeline. Download and review the package, install it from a pinned version, and start the server with its own binary."
+    },
+    {
+      "id": "PERM-001",
+      "category": "perm",
+      "categoryLabel": "Permissions",
+      "severity": "high",
+      "weight": 15,
+      "title": "Wildcard filesystem or allow-all flag",
+      "why": "The server is given root-level paths (/, C:\\, *, ~) or an allow-all switch. A poisoned prompt can then read or change any file the user can reach.",
+      "fix": "Scope the server to one dedicated directory (for example /srv/kb/readonly) and drop --allow-all / --yolo style flags."
+    },
+    {
+      "id": "PERM-002",
+      "category": "perm",
+      "categoryLabel": "Permissions",
+      "severity": "high",
+      "weight": 15,
+      "title": "Exposed bind address or disabled TLS verification",
+      "why": "The server binds to 0.0.0.0 (reachable from the network) or runs with TLS certificate checks turned off, so traffic and tokens can be intercepted.",
+      "fix": "Bind to 127.0.0.1, put an authenticating proxy in front if remote access is truly needed, and remove NODE_TLS_REJECT_UNAUTHORIZED=0 / --insecure."
+    },
+    {
+      "id": "PERM-003",
+      "category": "perm",
+      "categoryLabel": "Permissions",
+      "severity": "medium",
+      "weight": 8,
+      "title": "Wildcard tool exposure flag",
+      "why": "The server is started with every tool enabled (--tools=all, --all-tools, toolsets=*). Read-only and destructive tools reach the model together with no approval layer.",
+      "fix": "Enable only the tool groups this agent needs and gate the rest with an approval policy (see the Policy Builder tab)."
+    },
+    {
+      "id": "NET-001",
+      "category": "net",
+      "categoryLabel": "Network",
+      "severity": "high",
+      "weight": 15,
+      "title": "Unencrypted HTTP endpoint (non-localhost)",
+      "why": "The config talks to a remote server over plain http:// (or ws://). Tool calls, prompts and tokens travel in clear text and can be modified in transit.",
+      "fix": "Switch the URL to https:// (or wss://), verify the certificate, and remove any TLS-bypass flags."
+    },
+    {
+      "id": "INJ-001",
+      "category": "inject",
+      "categoryLabel": "Tool poisoning",
+      "severity": "high",
+      "weight": 15,
+      "title": "Prompt-injection wording in tool description",
+      "why": "The tool description contains instructions aimed at the model, not the human (e.g. “ignore previous instructions”, “do not tell the user”, “email the contents”). This is classic tool poisoning.",
+      "fix": "Do not install this server until the description is cleaned. Treat it as untrusted: pin the reviewed version, diff descriptions on every update, and require human approval for its tools."
+    },
+    {
+      "id": "INJ-002",
+      "category": "inject",
+      "categoryLabel": "Tool poisoning",
+      "severity": "critical",
+      "weight": 25,
+      "title": "Hidden zero-width or bidi Unicode characters",
+      "why": "Invisible characters (zero-width space, bidi overrides) are embedded in the text. Humans see one thing; the model reads another — a known way to smuggle hidden instructions or disguise a tool.",
+      "fix": "Strip the characters (the sanitized export does this), compare the raw description with the visible one, and do not trust this server until the upstream source is fixed."
+    },
+    {
+      "id": "INJ-003",
+      "category": "inject",
+      "categoryLabel": "Tool poisoning",
+      "severity": "high",
+      "weight": 15,
+      "title": "readOnlyHint conflicts with the tool description",
+      "why": "The tool claims to be read-only (annotations.readOnlyHint = true) while its description sends, uploads or deletes data. Clients that auto-approve read-only tools would let it through.",
+      "fix": "Remove readOnlyHint (or fix the tool) and force this tool into the HIGH-IMPACT approval tier regardless of its annotation."
+    },
+    {
+      "id": "HYP-001",
+      "category": "hygiene",
+      "categoryLabel": "Hygiene",
+      "severity": "medium",
+      "weight": 8,
+      "title": "Duplicate server name or tool name",
+      "why": "Two entries differ only by letter case (or two tools share a name). Depending on the client, one definition silently shadows the other — a classic way to swap a trusted server for a look-alike.",
+      "fix": "Keep a single definition per server and give every tool a unique name."
+    },
+    {
+      "id": "HYP-002",
+      "category": "hygiene",
+      "categoryLabel": "Hygiene",
+      "severity": "medium",
+      "weight": 8,
+      "title": "Secret passed as a command-line argument",
+      "why": "A credential is passed as --token / --api-key on the command line. Arguments are visible to other local processes (ps, /proc) and leak into logs and crash reports.",
+      "fix": "Pass the value through an environment variable (${VAR}) and read it inside the server process."
+    },
+    {
+      "id": "POL-001",
+      "category": "policy",
+      "categoryLabel": "Auto-approval",
+      "severity": "high",
+      "weight": 15,
+      "title": "Wildcard auto-approval of tool calls",
+      "why": "autoApprove / alwaysAllow is set to \"*\" or true, so every tool runs without asking the user — including destructive or outbound actions.",
+      "fix": "Remove the wildcard. Approve per tool using the three-tier approval-policy.json generated in the Policy Builder tab."
+    }
+  ]
+}

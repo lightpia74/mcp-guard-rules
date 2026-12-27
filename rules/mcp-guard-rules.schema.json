@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ellootools.com/tools/mcp-guard/mcp-guard-rules.schema.json",
+  "title": "MCPGuard Rule Catalog v1.0",
+  "description": "JSON Schema for the MCPGuard 22-rule catalog (rules/mcp-guard-rules.v1.json).",
+  "type": "object",
+  "required": ["version", "name", "scoring", "count", "rules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "scoring": {
+      "type": "object",
+      "required": ["formula", "weights", "grades"],
+      "properties": {
+        "formula": { "type": "string" },
+        "weights": {
+          "type": "object",
+          "required": ["critical", "high", "medium", "low"],
+          "additionalProperties": false,
+          "properties": {
+            "critical": { "type": "integer", "minimum": 1 },
+            "high": { "type": "integer", "minimum": 1 },
+            "medium": { "type": "integer", "minimum": 1 },
+            "low": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "grades": { "type": "object", "minProperties": 1 },
+        "note": { "type": "string" }
+      }
+    },
+    "count": { "type": "integer", "minimum": 1 },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "category", "categoryLabel", "severity", "weight", "title", "why", "fix"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^(SEC|SUP|EXEC|PERM|NET|INJ|HYP|POL)-[0-9]{3}$" },
+        "category": {
+          "enum": ["secrets", "supply", "exec", "perm", "net", "inject", "hygiene", "policy"]
+        },
+        "categoryLabel": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["critical", "high", "medium", "low"] },
+        "weight": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "why": { "type": "string", "minLength": 1 },
+        "fix": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
