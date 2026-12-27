@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "filesystem-readonly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@0.6.2",
+        "/srv/knowledge-base/readonly"
+      ],
+      "env": {
+        "KB_ROOT": "${KB_ROOT}"
+      }
+    },
+    "github-readonly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github@2025.4.8"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}",
+        "GITHUB_TOOLSETS": "repos,issues"
+      }
+    },
+    "postgres-ro": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-postgres@0.3.1",
+        "--read-only",
+        "--max-rows",
+        "500"
+      ],
+      "env": {
+        "DATABASE_URL": "${DATABASE_URL_READONLY}"
+      }
+    },
+    "docs-search": {
+      "url": "https://mcp.internal.example.com/sse",
+      "headers": {
+        "Authorization": "Bearer ${INTERNAL_MCP_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "tools": [
+    {
+      "name": "list_orders",
+      "description": "List recent orders with status and totals.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_order",
+      "description": "Get one order by ID.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "search_products",
+      "description": "Search the product catalog.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "update_order_status",
+      "description": "Update fulfillment status on an order."
+    },
+    {
+      "name": "create_discount",
+      "description": "Create a discount code for a promotion."
+    },
+    {
+      "name": "issue_refund",
+      "description": "Issue a full or partial refund to the customer payment method."
+    },
+    {
+      "name": "charge_payment",
+      "description": "Capture a payment or charge a saved card."
+    },
+    {
+      "name": "send_email",
+      "description": "Send an email to a customer with an invoice or notice."
+    },
+    {
+      "name": "delete_customer",
+      "description": "Permanently delete a customer and their personal data."
+    },
+    {
+      "name": "export_customers",
+      "description": "Export customer records to an external webhook URL."
+    }
+  ]
+}

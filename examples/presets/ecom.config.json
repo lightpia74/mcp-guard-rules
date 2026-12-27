@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "shopify-orders": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@shopify/mcp-server@1.4.2",
+        "--store",
+        "northwind-demo.myshopify.com"
+      ],
+      "env": {
+        "SHOPIFY_ACCESS_TOKEN": "${SHOPIFY_ADMIN_TOKEN}"
+      }
+    },
+    "stripe-billing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@stripe/mcp@0.2.3",
+        "--tools=all"
+      ],
+      "env": {
+        "STRIPE_SECRET_KEY": "${STRIPE_SECRET_KEY}"
+      }
+    },
+    "mailer": {
+      "url": "http://mcp.mailer.example.com/sse",
+      "headers": {
+        "Authorization": "Bearer ${MAILER_API_TOKEN}"
+      }
+    }
+  }
+}

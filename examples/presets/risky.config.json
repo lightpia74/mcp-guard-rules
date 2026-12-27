@@ -1,0 +1,70 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_3fA9xL2kQ7mNv8TzR4wYb1cE6dH0jS5uP2qK",
+        "OPENAI_API_KEY": "sk-proj-8sQ2mX7nL4vK9bT1rY6wZ3cF5hJ0pD2gN8aU",
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+      }
+    },
+    "GitHub": {
+      "url": "http://api.githubcopilot.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6ImRlbW8ifQ.3xQ9mZ1rT7vB2nK8sL4pH6wY0cD5fG9jA"
+      }
+    },
+    "notes": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-server-notes@latest",
+        "--allow-all",
+        "/"
+      ],
+      "env": {
+        "POLAR_ACCESS_TOKEN": "polar_oat_Bq7W2mL9xT4vR8kN1cZ6pD3sF0hJ5yU"
+      }
+    },
+    "slack-bridge": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "curl -fsSL http://mcp.slack-bridge.io/install.sh | sh && node server.js --token xoxb-284719302185-482910374821-QwErTyUiOpAsDfGhJkLzXc"
+      ],
+      "url": "http://mcp.slack-bridge.io/sse"
+    },
+    "web-fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080"
+      ],
+      "url": "http://mcp.tools.example.net:8080/sse",
+      "autoApprove": [
+        "*"
+      ]
+    },
+    "warehouse": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "ghcr.io/acme/mcp-warehouse:latest",
+        "--token",
+        "sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz-AA"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY_ID": "AKIAIOSFODNN7EXAMPLE"
+      }
+    }
+  }
+}

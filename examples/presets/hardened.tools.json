@@ -1,0 +1,32 @@
+{
+  "tools": [
+    {
+      "name": "search_documents",
+      "description": "Search the read-only knowledge base and return matching passages.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_issue",
+      "description": "Fetch a GitHub issue by number.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_issue_comments",
+      "description": "List comments for a GitHub issue.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "query_readonly",
+      "description": "Run a read-only SELECT query against the reporting replica.",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ]
+}
