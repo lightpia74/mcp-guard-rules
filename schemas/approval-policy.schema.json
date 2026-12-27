@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ellootools.com/tools/mcp-guard/approval-policy.schema.json",
+  "title": "MCPGuard Tool-Approval Policy v1.0",
+  "description": "Gateway-ready tool-approval policy generated locally by MCPGuard. defaultAction deny: anything not listed stays blocked.",
+  "type": "object",
+  "required": ["version", "generator", "generatedAt", "defaultAction", "tiers", "tools", "summary"],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "version": { "const": "1.0" },
+    "generator": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "defaultAction": { "enum": ["deny", "require_approval", "allow"] },
+    "tiers": {
+      "type": "object",
+      "required": ["safe", "review", "high"],
+      "additionalProperties": false,
+      "properties": {
+        "safe": { "$ref": "#/$defs/tier" },
+        "review": { "$ref": "#/$defs/tier" },
+        "high": { "$ref": "#/$defs/tier" }
+      }
+    },
+    "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } },
+    "summary": {
+      "type": "object",
+      "required": ["safe", "review", "high", "total"],
+      "additionalProperties": false,
+      "properties": {
+        "safe": { "type": "integer", "minimum": 0 },
+        "review": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "tier": {
+      "type": "object",
+      "required": ["action", "requireApproval"],
+      "properties": {
+        "action": { "enum": ["allow", "require_approval"] },
+        "requireApproval": { "type": "boolean" },
+        "description": { "type": "string" },
+        "approval": {
+          "type": "object",
+          "properties": {
+            "approver": { "type": "string" },
+            "timeoutSeconds": { "type": "integer", "minimum": 1 },
+            "showArguments": { "type": "boolean" },
+            "requireReason": { "type": "boolean" },
+            "dryRunWhenSupported": { "type": "boolean" }
+          }
+        },
+        "constraints": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": ["server", "tool", "tier", "action", "requireApproval", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "server": { "type": "string" },
+        "tool": { "type": "string", "minLength": 1 },
+        "tier": { "enum": ["safe", "review", "high"] },
+        "action": { "enum": ["allow", "require_approval", "deny"] },
+        "requireApproval": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "signals": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
